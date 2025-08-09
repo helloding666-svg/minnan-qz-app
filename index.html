@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>闽南语（泉州口音）学习 · v5 (PWA)</title>
+  <meta name="theme-color" content="#111111"/>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+    :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", Arial, "Microsoft YaHei", sans-serif; }
+    body { margin: 0; background:#fafafa; color:#111; }
+    header { padding: 16px 20px; background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,.06); position: sticky; top: 0; z-index: 10; }
+    h1 { font-size: 20px; margin: 0; }
+    main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    .tabs { display:flex; gap:8px; margin: 8px 0 16px; flex-wrap: wrap;}
+    .tab { padding: 8px 12px; border-radius: 10px; background:#eaeaea; cursor:pointer; user-select:none; }
+    .tab.active { background:#111; color:#fff; }
+    .card { background:#fff; border-radius:16px; padding:16px; box-shadow: 0 6px 24px rgba(0,0,0,.06); }
+    .btns { display:flex; gap:8px; margin-top:12px; flex-wrap: wrap;}
+    button { padding:10px 14px; border-radius:10px; border:0; background:#111; color:#fff; cursor:pointer; }
+    button.secondary { background:#eaeaea; color:#111; }
+    .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .muted { color:#666; font-size: 13px; }
+    .list { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
+    .item { background:#fff; border-radius:12px; padding:12px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#f2f2f2; font-size:12px; margin-right:6px; }
+    .footer { margin-top:24px; color:#666; font-size:12px; }
+    .hidden { display:none; }
+    .hr { height:1px; background:#eee; margin:12px 0; }
+    .grid2 { display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center; }
+    select, input[type="search"] { padding:8px 10px; border-radius:10px; border:1px solid #e5e5e5; font-size:14px; }
+    .toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom: 12px;}
+    input[type="file"] { display:none; }
+    label.file { padding:10px 14px; border-radius:10px; background:#eaeaea; cursor:pointer; }
+    .banner { background:#e8fff3; border:1px solid #c7f3db; padding:10px 12px; border-radius:12px; margin-bottom:12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>闽南语学习 · 泉州口音（v5 · 可安装 PWA + 200 条）</h1>
+    <div class="muted">200 条 · CSV 音频导入 | POJ + 汉字 | 离线可用</div>
+  </header>
+  <main>
+    <div class="banner" id="installBanner" style="display:none;">
+      <strong>提示：</strong>你可以安装到桌面使用。
+      <button id="btn-install" class="secondary">安装 App</button>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="study">学习</div>
+      <div class="tab" data-tab="phrases">短语表</div>
+      <div class="tab" data-tab="settings">设置</div>
+    </div>
+
+    <section id="study" class="tabpane">
+      <div class="card">
+        <div class="toolbar">
+          <label>按主题学习：</label>
+          <select id="categoryFilter"></select>
+          <button id="btn-random" class="secondary">随机一条</button>
+          <input id="csvFile" type="file" accept=".csv" />
+          <label for="csvFile" class="file">导入CSV音频</label>
+        </div>
+        <div class="grid2">
+          <div>
+            <div id="card-zh" style="font-size:26px; font-weight:700;"></div>
+            <div id="card-en" class="muted" style="margin-top:6px;"></div>
+          </div>
+          <div class="muted" id="card-cat" style="text-align:right;"></div>
+        </div>
+        <div class="hr"></div>
+        <div id="mn-hidden" class="hidden">
+          <div id="card-hanji" style="font-size:22px;"></div>
+          <div id="card-rom" style="font-size:18px; margin-top:4px;"></div>
+        </div>
+        <div class="btns">
+          <button id="btn-reveal">显示闽南语</button>
+          <button id="btn-good" class="secondary">认识 ✓</button>
+          <button id="btn-again" class="secondary">再学一遍 ↺</button>
+          <button id="btn-audio" class="secondary">播放音频 🔊</button>
+        </div>
+        <div class="muted" id="progress" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <section id="phrases" class="tabpane hidden">
+      <div class="toolbar">
+        <label>筛选主题：</label>
+        <select id="listFilter"></select>
+        <input type="search" id="searchInput" placeholder="搜索中文/汉字/POJ..." />
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+
+    <section id="settings" class="tabpane hidden">
+      <div class="card">
+        <div class="row"><strong>方言/拼音：</strong> 泉州口音 · POJ（白话字）+ 汉字。</div>
+        <div class="hr"></div>
+        <div class="row">
+          <button id="btn-reset" class="secondary">清空学习进度</button>
+          <span class="muted">（仅清除本机浏览器的本地数据）</span>
+        </div>
+        <div class="hr"></div>
+        <div class="row">
+          <div><strong>音频导入：</strong> 点击“导入CSV音频”，选择 <code>data/qz_audio_manifest.csv</code>（或你修改后的），即可为对应 <code>id</code> 写入 <code>audio</code> 链接。</div>
+        </div>
+      </div>
+      <div class="footer">安装说明：需通过 HTTPS 或 localhost 打开本页，才能注册 Service Worker 并“添加到主屏幕”。</div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+    // PWA install prompt
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredPrompt = e;
+      document.getElementById('installBanner').style.display = 'block';
+    });
+    document.getElementById('btn-install').addEventListener('click', async () => {
+      if (!deferredPrompt) return; deferredPrompt.prompt();
+      await deferredPrompt.userChoice; deferredPrompt = null;
+      document.getElementById('installBanner').style.display = 'none';
+    });
+  </script>
+</body>
+</html>
